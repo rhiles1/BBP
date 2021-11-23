@@ -1,4 +1,5 @@
 import time
+from json import JSONDecodeError
 from socket import *
 from socket import *
 import json
@@ -17,16 +18,18 @@ server_socket.listen(1)
 
 # init DB obj
 db = {}
-default_messages = {"owner": [], "room": []}
-db['default'] = default_messages
 
 try:
     # read in data
     f = open('data.json')
     db = json.load(f)
-    print("file read in successfully")
-except error:
+    #print("file read in successfully")
+except JSONDecodeError:
     print("error reading in file")
+
+    # init DB obj
+    default_messages = {"owner": [], "room": [], "size": 0}
+    db['default'] = default_messages
 
 
 # status message
@@ -51,6 +54,9 @@ while status:
                 newMessage = request_obj.request["body"]
                 newMessage['owner'] = addr
                 newMessage['timestamp'] = str(datetime.now())
+
+                db[room]["size"] += 1
+                newMessage['seq_num'] = db[room]["size"]
                 db[room]["room"].append(newMessage)
 
                 response = app.response.Response("POST", "all good")
@@ -59,6 +65,10 @@ while status:
 
                 app.Helpers.JsonSave(db)
                 break
+
+        response = app.response.Response("POST", "couldn't find room")
+        json_string = json.dumps(response.response)
+        connection_socket.send(json_string.encode())
 
     # GET controller
     elif request_obj.request["method"] == "GET":
@@ -70,6 +80,10 @@ while status:
                 json_string = json.dumps(response.response)
                 connection_socket.send(json_string.encode())
                 break
+
+        # response = app.response.Response("GET", "couldn't find room")
+        # json_string = json.dumps(response.response)
+        # connection_socket.send(json_string.encode())
 
     # GETSUBS controller
     elif request_obj.request["method"] == "GETSUBS":
@@ -84,6 +98,10 @@ while status:
                 connection_socket.send(json_string.encode())
                 break
 
+        response = app.response.Response("GETSUBS", [{"subject": "couldn't find room"}])
+        json_string = json.dumps(response.response)
+        connection_socket.send(json_string.encode())
+
     # GETBYSUB controller
     elif request_obj.request["method"] == "GETBYSUB":
         for room in db:
@@ -97,6 +115,10 @@ while status:
                 json_string = json.dumps(response.response)
                 connection_socket.send(json_string.encode())
                 break
+
+        response = app.response.Response("GETBYSUB", [{"subject": "COULDN'T FIND ROOM", "message": ""}])
+        json_string = json.dumps(response.response)
+        connection_socket.send(json_string.encode())
 
     # GETNEW controller
     elif request_obj.request["method"] == "GETNEW":
@@ -114,6 +136,10 @@ while status:
                 connection_socket.send(json_string.encode())
                 break
 
+        response = app.response.Response("GETNEW", "couldn't find room")
+        json_string = json.dumps(response.response)
+        connection_socket.send(json_string.encode())
+
     # CREATE controller
     elif request_obj.request["method"] == "CREATE":
         # check to see if name is available
@@ -126,33 +152,93 @@ while status:
 
         newRoom = []
         owner = addr
-        db[request_obj.request["body"]["name"]] = {"owner": owner, "room": newRoom}
+        db[request_obj.request["body"]["name"]] = {"owner": owner, "room": newRoom, "size": 0}
 
         # response
         response = app.response.Response("CREATE", "all good")
         json_string = json.dumps(response.response)
         connection_socket.send(json_string.encode())
+        app.Helpers.JsonSave(db)
+
+    # DELETE controller
+    elif request_obj.request["method"] == "DELETE":
+        for room in db:
+            if room == request_obj.request["body"]["where"]:
+                body = []
+                for message in db[room]["room"]:
+                    if message["seq_num"] == int(request_obj.request["body"]["seq_num"]):
+                        if message["owner"] == addr:
+                            db[room]["room"].remove(message)
+                            body = "Deleted message"
+                            break
+                        else:
+                            body = "You don't have permission to delete this"
+
+                if not body:
+                    body = "COULDN'T FIND MESSAGE"
+
+                # save DB
+                app.Helpers.JsonSave(db)
+                break
+            body = "COULDN'T FIND ROOM"
+
+        response = app.response.Response("DELETE", body)
+        json_string = json.dumps(response.response)
+        connection_socket.send(json_string.encode())
+
+    # DELETEROOM controller
+    elif request_obj.request["method"] == "DELROOM":
+        body = []
+        for room in db:
+            if room == request_obj.request["body"]["where"]:
+                if db[room]["owner"] == addr:
+                    del db[room]
+                    body = "Deleted room"
+                    response = app.response.Response("DELETE", body)
+                    json_string = json.dumps(response.response)
+                    connection_socket.send(json_string.encode())
+
+                    app.Helpers.JsonSave(db)
+                    break
+                else:
+                    body = "You don't have permission to delete this"
+                    break
+            body = "Couldn't find room"
+
+        response = app.response.Response("GETNEW", body)
+        json_string = json.dumps(response.response)
+        connection_socket.send(json_string.encode())
 
     # EXIT controller
     elif request_obj.request["method"] == "EXIT":
-        # save json -- actually I should continously save json
+        # save json -- actually I should continuously save json
         status = False
 
 
 connection_socket.close()
 
+# multi-client
+# more graceful errors -> error attribute to response
 
 
+
+# delete bulleton
+
+# check owner on delete X
+# add error when message isn't found
+# add multi-client functionality
 
 
 # get by subject X
-# get by "new" -> timestamp?? -> client saves last timestamp in a global var, the is sent over in request
+# get by "new" -> timestamp?? -> client saves last timestamp in a global var,
+# the is sent over in request
 # get just subject lines -> GETSUB X
 
-# add errors when messages aren't found
-# add deletes (going to need to add owner to message)
-# add multi-client functionality
-# implemnt json save functionality
+# add errors when messages aren't found **
+# add deletes (going to need to add owner to message) (need to check owner)
+
+
+# implement json save functionality
 
 
 

@@ -163,6 +163,48 @@ while status:
         # print
         print(response_obj.response["body"])
 
+    elif u_input == "delmess":
+        # gather info
+        u_where = input("Which room is the message in?: ")
+        u_seq_num = input("Which message do you want to delete? (sequence number): ")
+
+        # create body
+        body = {'where': u_where, 'seq_num': u_seq_num}
+
+        # new request
+        request = app.request.Request("DELETE", body)
+        json_string = json.dumps(request.request)
+        client_socket.send(json_string.encode())
+
+        # wait for response
+        response_string = client_socket.recv(1024).decode()
+        response_obj = app.response.Response()
+        response_obj.response = json.loads(response_string)
+
+
+        # print
+        print(response_obj.response["body"])
+
+    elif u_input == "delroom":
+        # gather info
+        u_where = input("Which room are you deleting?: ")
+
+        # create body
+        body = {'where': u_where}
+
+        # new request
+        request = app.request.Request("DELROOM", body)
+        json_string = json.dumps(request.request)
+        client_socket.send(json_string.encode())
+
+        # wait for response
+        response_string = client_socket.recv(1024).decode()
+        response_obj = app.response.Response()
+        response_obj.response = json.loads(response_string)
+
+        # print
+        print(response_obj.response["body"])
+
     elif u_input == "exit":
         # create body
 

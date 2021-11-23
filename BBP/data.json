@@ -4,66 +4,185 @@
         "room": [
             {
                 "where": "default",
-                "subject": "sample",
-                "message": "test",
-                "timestamp": "2021-11-23 12:05:06.705102"
-            },
-            {
-                "where": "default",
-                "subject": "just",
-                "message": "some testing",
-                "timestamp": "2021-11-23 12:05:06.705102"
-            },
-            {
-                "where": "default",
-                "subject": "hello",
-                "message": "it's me",
+                "subject": "dsfsd",
+                "message": "sdf",
                 "owner": [
                     "127.0.0.1",
-                    55998
+                    58133
                 ],
-                "timestamp": "2021-11-23 12:51:07.129524"
+                "timestamp": "2021-11-23 13:50:19.029289",
+                "seq_num": 1
             },
             {
                 "where": "default",
-                "subject": "fdsfds",
-                "message": "xcvcxv",
+                "subject": "test",
+                "message": "testing",
                 "owner": [
                     "127.0.0.1",
-                    49478
+                    58279
                 ],
-                "timestamp": "2021-11-23 12:54:30.983939"
+                "timestamp": "2021-11-23 13:56:39.939982",
+                "seq_num": 2
+            },
+            {
+                "where": "default",
+                "subject": "another test",
+                "message": "ok dude",
+                "owner": [
+                    "127.0.0.1",
+                    58279
+                ],
+                "timestamp": "2021-11-23 13:56:59.255531",
+                "seq_num": 3
             }
-        ]
+        ],
+        "size": 4
     },
-    "rob mega room": {
+    "rob": {
         "owner": [
             "127.0.0.1",
-            54036
+            58310
         ],
         "room": [
             {
-                "where": "rob mega room",
-                "subject": "another message",
-                "message": "okkkkkkkkk",
-                "timestamp": "2021-11-23 12:05:06.705102"
-            },
-            {
-                "where": "rob mega room",
-                "subject": "yet again",
-                "message": "another message",
-                "timestamp": "2021-11-23 12:05:06.705102"
-            },
-            {
-                "where": "rob mega room",
-                "subject": "testing ",
-                "message": "the time",
+                "where": "rob",
+                "subject": "hello it's rob",
+                "message": "hello",
                 "owner": [
                     "127.0.0.1",
-                    51829
+                    58417
                 ],
-                "timestamp": "2021-11-23 12:05:06.705102"
+                "timestamp": "2021-11-23 14:01:35.936963",
+                "seq_num": 1
+            },
+            {
+                "where": "rob",
+                "subject": "testing del thingy",
+                "message": "ok",
+                "owner": [
+                    "127.0.0.1",
+                    58823
+                ],
+                "timestamp": "2021-11-23 14:16:55.908133",
+                "seq_num": 3
+            },
+            {
+                "where": "rob",
+                "subject": "test",
+                "message": "test",
+                "owner": [
+                    "127.0.0.1",
+                    59303
+                ],
+                "timestamp": "2021-11-23 14:34:59.837767",
+                "seq_num": 4
+            },
+            {
+                "where": "rob",
+                "subject": "test",
+                "message": "test",
+                "owner": [
+                    "127.0.0.1",
+                    59311
+                ],
+                "timestamp": "2021-11-23 14:36:14.432689",
+                "seq_num": 5
+            },
+            {
+                "where": "rob",
+                "subject": "ok",
+                "message": "ok",
+                "owner": [
+                    "127.0.0.1",
+                    59346
+                ],
+                "timestamp": "2021-11-23 14:36:54.064129",
+                "seq_num": 6
+            },
+            {
+                "where": "rob",
+                "subject": "again",
+                "message": "again",
+                "owner": [
+                    "127.0.0.1",
+                    59346
+                ],
+                "timestamp": "2021-11-23 14:37:58.765067",
+                "seq_num": 7
+            },
+            {
+                "where": "rob",
+                "subject": "again",
+                "message": "againadsdsad",
+                "owner": [
+                    "127.0.0.1",
+                    59346
+                ],
+                "timestamp": "2021-11-23 14:38:11.990077",
+                "seq_num": 8
+            },
+            {
+                "where": "rob",
+                "subject": "yet",
+                "message": "again",
+                "owner": [
+                    "127.0.0.1",
+                    59346
+                ],
+                "timestamp": "2021-11-23 14:38:22.781104",
+                "seq_num": 9
+            },
+            {
+                "where": "rob",
+                "subject": "what",
+                "message": "idk",
+                "owner": [
+                    "127.0.0.1",
+                    59346
+                ],
+                "timestamp": "2021-11-23 14:39:05.799070",
+                "seq_num": 10
+            },
+            {
+                "where": "rob",
+                "subject": "okay",
+                "message": "dsfsdf",
+                "owner": [
+                    "127.0.0.1",
+                    59511
+                ],
+                "timestamp": "2021-11-23 14:41:42.311016",
+                "seq_num": 11
             }
-        ]
+        ],
+        "size": 13
+    },
+    "rob2": {
+        "owner": [
+            "127.0.0.1",
+            52425
+        ],
+        "room": [
+            {
+                "where": "rob2",
+                "subject": "tewst",
+                "message": "ok",
+                "owner": [
+                    "127.0.0.1",
+                    52425
+                ],
+                "timestamp": "2021-11-23 15:21:21.522704",
+                "seq_num": 1
+            }
+        ],
+        "size": 1
+    },
+    "rob3": {
+        "owner": [
+            "127.0.0.1",
+            52458
+        ],
+        "room": [],
+        "size": 0
     }
 }

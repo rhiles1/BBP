@@ -7,7 +7,7 @@ from json import JSONEncoder
 
 
 class Body:
-    def __innit__(self, subject=None, message=None):
+    def __init__(self, subject=None, message=None):
         self.body = {
             "subject": subject,
             "message": message
