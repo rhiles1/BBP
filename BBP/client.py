@@ -1,5 +1,6 @@
 from socket import *
-import app.message
+import app.request
+import app.response
 import json
 
 
@@ -11,15 +12,30 @@ serverPort = 13037
 clientSocket = socket(AF_INET, SOCK_STREAM)
 clientSocket.connect((serverName, serverPort))
 
-while True:
-    serverMessage = clientSocket.recv(1024)
-    print('From Server: ', serverMessage.decode())
+openRequest = app.request.Request("OPEN")
+jsonString = json.dumps(openRequest.request)
 
-    subject = input('Input subject: ')
-    body = input('Input body: ')
-    message = app.message.Message(subject, body)
+clientSocket.send(jsonString.encode())
 
-    clientSocket.send(message.encode())
+status = True
+while status:
+    responseString = clientSocket.recv(1024).decode()
+
+    # init meessage
+    responseObject = app.response.Response()
+    responseObject.response = json.loads(responseString)
+
+    array = []
+    for question in responseObject.response["questions"]:
+        array.append(input(question + ": "))
+
+    newRequest = app.request.Request("RESPONSE")
+    newRequest.request["body"] = array
+
+    jsonString = json.dumps(newRequest.request)
+    clientSocket.send(jsonString.encode())
 
 
 clientSocket.close()
+
+
