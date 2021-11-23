@@ -36,16 +36,14 @@ while status:
 
         # new request
         request = app.request.Request("POST", body)
-        json_string = json.dumps(request.request)
-        client_socket.send(json_string.encode())
+        request.send(client_socket)
 
         # wait for response
-        response_string = client_socket.recv(1024).decode()
         response_obj = app.response.Response()
-        response_obj.response = json.loads(response_string)
+        response_obj.receive(client_socket)
 
         # print
-        print(response_obj.response["body"])
+        response_obj.print_string_body()
 
     elif u_input == "get":
         # gather info
@@ -56,21 +54,19 @@ while status:
 
         # new request
         request = app.request.Request("GET", body)
-        json_string = json.dumps(request.request)
-        client_socket.send(json_string.encode())
+        request.send(client_socket)
 
         # wait for response
-        response_string = client_socket.recv(1024).decode()
         response_obj = app.response.Response()
-        response_obj.response = json.loads(response_string)
+        response_obj.receive(client_socket)
 
         # print
-        for message in response_obj.response["body"]:
-            print("subject: " + message["subject"])
-            print("message:  " + message["message"])
-            print("")
+        if response_obj.response["method"] == "ERROR":
+            response_obj.print_string_body()
+        else:
+            response_obj.print_sub_mess()
 
-    elif u_input == "getsubs":
+    elif u_input == "getsub":
         # gather info
         u_where = input("Where do you want to get?: ")
 
@@ -78,20 +74,19 @@ while status:
         body = {'where': u_where}
 
         # new request
-        request = app.request.Request("GETSUBS", body)
-        json_string = json.dumps(request.request)
-        client_socket.send(json_string.encode())
+        request = app.request.Request("GETSUB", body)
+        request.send(client_socket)
 
         # wait for response
-        response_string = client_socket.recv(1024).decode()
         response_obj = app.response.Response()
-        response_obj.response = json.loads(response_string)
+        response_obj.receive(client_socket)
 
         # print
-        for message in response_obj.response["body"]:
-            print("subject: " + message["subject"])
-            print("")
-
+        if response_obj.response["method"] == "ERROR":
+            response_obj.print_string_body()
+        else:
+            response_obj.print_sub()
+    ## **** LEFT OFF HERE ****
     elif u_input == "getbysub":
         # gather info
         u_where = input("Where do you want to get?: ")

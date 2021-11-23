@@ -21,3 +21,7 @@ class Request:
             "body": body
         }
 
+    def send(self, socket):
+        json_string = json.dumps(self.request)
+        socket.send(json_string.encode())
+

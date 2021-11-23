@@ -51,56 +51,50 @@ while status:
     if request_obj.request["method"] == "POST":
         for room in db:
             if room == request_obj.request["body"]["where"]:
+                # created new message
                 newMessage = request_obj.request["body"]
                 newMessage['owner'] = addr
                 newMessage['timestamp'] = str(datetime.now())
-
-                db[room]["size"] += 1
+                db[room]["size"] += 1 # incrementing seq_num
                 newMessage['seq_num'] = db[room]["size"]
+
+                # add message to room
                 db[room]["room"].append(newMessage)
 
-                response = app.response.Response("POST", "all good")
-                json_string = json.dumps(response.response)
-                connection_socket.send(json_string.encode())
+                # sending receipt
+                app.response.Response("OK", "Message posted").send(connection_socket)
 
+                # saving DB
                 app.Helpers.JsonSave(db)
                 break
 
-        response = app.response.Response("POST", "couldn't find room")
-        json_string = json.dumps(response.response)
-        connection_socket.send(json_string.encode())
+        # room not found
+        app.response.Response("ERROR", "ERROR: Couldn't find room").send(connection_socket)
 
     # GET controller
     elif request_obj.request["method"] == "GET":
-        for room in db:
-            if room == request_obj.request["body"]["where"]:
-                body = db[room]["room"]
-
-                response = app.response.Response("GET", body)
-                json_string = json.dumps(response.response)
-                connection_socket.send(json_string.encode())
+        body = []
+        for room in db:  # find room
+            if room == request_obj.request["body"]["where"]: # match
+                body = db[room]["room"]  # building response body
+                app.response.Response("OK", body).send(connection_socket)  # send receipt
                 break
 
-        # response = app.response.Response("GET", "couldn't find room")
-        # json_string = json.dumps(response.response)
-        # connection_socket.send(json_string.encode())
+        if not body:  # case where room isn't found
+            app.response.Response("ERROR", "Couldn't find room").send(connection_socket)
 
-    # GETSUBS controller
-    elif request_obj.request["method"] == "GETSUBS":
+    # GETSUB controller
+    elif request_obj.request["method"] == "GETSUB":
+        body = []
         for room in db:
             if room == request_obj.request["body"]["where"]:
-                body = []
                 for message in db[room]["room"]:
                     body.append({"where": message["where"], "subject": message["subject"]})
 
-                response = app.response.Response("GET", body)
-                json_string = json.dumps(response.response)
-                connection_socket.send(json_string.encode())
+                app.response.Response("OK", body).send(connection_socket)
                 break
-
-        response = app.response.Response("GETSUBS", [{"subject": "couldn't find room"}])
-        json_string = json.dumps(response.response)
-        connection_socket.send(json_string.encode())
+        if not body:  # case where room isn't found
+            app.response.Response("ERROR", "Couldn't find room").send(connection_socket)
 
     # GETBYSUB controller
     elif request_obj.request["method"] == "GETBYSUB":
@@ -218,7 +212,7 @@ while status:
 connection_socket.close()
 
 # multi-client
-# more graceful errors -> error attribute to response
+# more graceful errors -> error attribute to response *****
 
 
 

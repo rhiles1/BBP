@@ -34,9 +34,31 @@
                 ],
                 "timestamp": "2021-11-23 13:56:59.255531",
                 "seq_num": 3
+            },
+            {
+                "where": "default",
+                "subject": "rob",
+                "message": "rob",
+                "owner": [
+                    "127.0.0.1",
+                    57059
+                ],
+                "timestamp": "2021-11-23 17:11:36.374302",
+                "seq_num": 5
+            },
+            {
+                "where": "default",
+                "subject": "rob",
+                "message": "rob",
+                "owner": [
+                    "127.0.0.1",
+                    57093
+                ],
+                "timestamp": "2021-11-23 17:12:28.135123",
+                "seq_num": 6
             }
         ],
-        "size": 4
+        "size": 6
     },
     "rob": {
         "owner": [
