@@ -130,3 +130,6 @@ dmypy.json
 
 # stuff I added
 *.xml
+*iml
+BBP/BBP/
+BPP/.idea/

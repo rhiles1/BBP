@@ -96,20 +96,19 @@ while status:
         body = {'where': u_where, 'subject': u_sub}
 
         # new request
-        request = app.request.Request("GETBYSUB", body)
-        json_string = json.dumps(request.request)
-        client_socket.send(json_string.encode())
+        request = app.request.Request("GETSUB", body)
+        request.send(client_socket)
 
         # wait for response
-        response_string = client_socket.recv(1024).decode()
         response_obj = app.response.Response()
-        response_obj.response = json.loads(response_string)
+        response_obj.receive(client_socket)
 
         # print
-        for message in response_obj.response["body"]:
-            print("subject: " + message["subject"])
-            print("message:  " + message["message"])
-            print("")
+        if response_obj.response["method"] == "ERROR":
+            response_obj.print_string_body()
+        else:
+            response_obj.print_sub_mess()
+
 
     elif u_input == "getnew":
         # gather info
@@ -120,25 +119,22 @@ while status:
 
         # new request
         request = app.request.Request("GETNEW", body)
-        json_string = json.dumps(request.request)
-        client_socket.send(json_string.encode())
+        request.send(client_socket)
 
         # wait for response
-        response_string = client_socket.recv(1024).decode()
         response_obj = app.response.Response()
-        response_obj.response = json.loads(response_string)
+        response_obj.receive(client_socket)
 
-        last_checked = datetime.now()
+        last_checked = datetime.now() # todo: need to make this multi-tenant
 
         # print
-        for message in response_obj.response["body"]:
-            print("subject: " + message["subject"])
-            print("message:  " + message["message"])
-            print("")
+        if response_obj.response["method"] == "ERROR":
+            response_obj.print_string_body()
+        else:
+            response_obj.print_sub_mess()
 
     elif u_input == "create":
         # user sends name, either gets accepted or rejected
-
         # gather info
         u_where = input("Where do you want to call the room?: ")
 
@@ -147,16 +143,14 @@ while status:
 
         # new request
         request = app.request.Request("CREATE", body)
-        json_string = json.dumps(request.request)
-        client_socket.send(json_string.encode())
+        request.send(client_socket)
 
         # wait for response
-        response_string = client_socket.recv(1024).decode()
         response_obj = app.response.Response()
-        response_obj.response = json.loads(response_string)
+        response_obj.receive(client_socket)
 
         # print
-        print(response_obj.response["body"])
+        response_obj.print_string_body()
 
     elif u_input == "delmess":
         # gather info
@@ -168,17 +162,14 @@ while status:
 
         # new request
         request = app.request.Request("DELETE", body)
-        json_string = json.dumps(request.request)
-        client_socket.send(json_string.encode())
+        request.send(client_socket)
 
         # wait for response
-        response_string = client_socket.recv(1024).decode()
         response_obj = app.response.Response()
-        response_obj.response = json.loads(response_string)
-
+        response_obj.receive(client_socket)
 
         # print
-        print(response_obj.response["body"])
+        response_obj.print_string_body()
 
     elif u_input == "delroom":
         # gather info
@@ -189,24 +180,19 @@ while status:
 
         # new request
         request = app.request.Request("DELROOM", body)
-        json_string = json.dumps(request.request)
-        client_socket.send(json_string.encode())
+        request.send(client_socket)
 
         # wait for response
-        response_string = client_socket.recv(1024).decode()
         response_obj = app.response.Response()
-        response_obj.response = json.loads(response_string)
+        response_obj.receive(client_socket)
 
         # print
-        print(response_obj.response["body"])
+        response_obj.print_string_body()
 
     elif u_input == "exit":
-        # create body
-
         # new request
         request = app.request.Request("EXIT")
-        json_string = json.dumps(request.request)
-        client_socket.send(json_string.encode())
+        request.send(client_socket)
 
         status = False
 

@@ -93,72 +93,68 @@ while status:
 
                 app.response.Response("OK", body).send(connection_socket)
                 break
+
         if not body:  # case where room isn't found
             app.response.Response("ERROR", "Couldn't find room").send(connection_socket)
 
     # GETBYSUB controller
     elif request_obj.request["method"] == "GETBYSUB":
+        body = []
         for room in db:
             if room == request_obj.request["body"]["where"]:
-                body = []
                 for message in db[room]["room"]:
                     if message["subject"] == request_obj.request["body"]["subject"]:
                         body.append(message)
 
-                response = app.response.Response("GET", body)
-                json_string = json.dumps(response.response)
-                connection_socket.send(json_string.encode())
+                app.response.Response("OK", body).send(connection_socket)
                 break
 
-        response = app.response.Response("GETBYSUB", [{"subject": "COULDN'T FIND ROOM", "message": ""}])
-        json_string = json.dumps(response.response)
-        connection_socket.send(json_string.encode())
+        if not body:  # case where room isn't found
+            app.response.Response("ERROR", "Couldn't find room").send(connection_socket)
 
     # GETNEW controller
     elif request_obj.request["method"] == "GETNEW":
+        body = []
         for room in db:
             if room == request_obj.request["body"]["where"]:
-                body = []
                 for message in db[room]["room"]:
                     if message["timestamp"] > request_obj.request["body"]["timestamp"]:
                         body.append(message)
 
                 if not body:
-                    body.append({"subject": "NO NEW MESSAGES", "message": "****"})
-                response = app.response.Response("GET", body)
-                json_string = json.dumps(response.response)
-                connection_socket.send(json_string.encode())
+                    app.response.Response("ERROR", "No new messages!").send(connection_socket)
+                else:
+                    app.response.Response("OK", body).send(connection_socket)
                 break
 
-        response = app.response.Response("GETNEW", "couldn't find room")
-        json_string = json.dumps(response.response)
-        connection_socket.send(json_string.encode())
+        if not body:
+            app.response.Response("ERROR", "Couldn't find room").send(connection_socket)
 
     # CREATE controller
     elif request_obj.request["method"] == "CREATE":
         # check to see if name is available
+        available = True
         for room in db:
             if room == request_obj.request["body"]["name"]:
-                response = app.response.Response("CREATE", "room name already exists, try again")
-                json_string = json.dumps(response.response)
-                connection_socket.send(json_string.encode())
+                app.response.Response("ERROR", "Room name already exists").send(connection_socket)
+                available = False
                 break
 
-        newRoom = []
-        owner = addr
-        db[request_obj.request["body"]["name"]] = {"owner": owner, "room": newRoom, "size": 0}
+        if available:
+            newRoom = []
+            owner = addr
+            db[request_obj.request["body"]["name"]] = {"owner": owner, "room": newRoom, "size": 0}
 
-        # response
-        response = app.response.Response("CREATE", "all good")
-        json_string = json.dumps(response.response)
-        connection_socket.send(json_string.encode())
-        app.Helpers.JsonSave(db)
+            # response
+            app.response.Response("OK", "Room created").send(connection_socket)
+            # saves db
+            app.Helpers.JsonSave(db)
 
     # DELETE controller
     elif request_obj.request["method"] == "DELETE":
+        body = []
         for room in db:
             if room == request_obj.request["body"]["where"]:
-                body = []
                 for message in db[room]["room"]:
                     if message["seq_num"] == int(request_obj.request["body"]["seq_num"]):
                         if message["owner"] == addr:
@@ -167,18 +163,17 @@ while status:
                             break
                         else:
                             body = "You don't have permission to delete this"
-
+                            break
                 if not body:
                     body = "COULDN'T FIND MESSAGE"
+                break # indent this??
 
-                # save DB
-                app.Helpers.JsonSave(db)
-                break
-            body = "COULDN'T FIND ROOM"
-
-        response = app.response.Response("DELETE", body)
-        json_string = json.dumps(response.response)
-        connection_socket.send(json_string.encode())
+        if not body:
+            app.response.Response("ERROR", "Couldn't find room").send(connection_socket)
+        else:
+            app.response.Response("OK", body).send(connection_socket)
+        # save DB
+        app.Helpers.JsonSave(db)
 
     # DELETEROOM controller
     elif request_obj.request["method"] == "DELROOM":
@@ -187,21 +182,15 @@ while status:
             if room == request_obj.request["body"]["where"]:
                 if db[room]["owner"] == addr:
                     del db[room]
-                    body = "Deleted room"
-                    response = app.response.Response("DELETE", body)
-                    json_string = json.dumps(response.response)
-                    connection_socket.send(json_string.encode())
-
-                    app.Helpers.JsonSave(db)
+                    app.response.Response("OK", "Deleted room").send(connection_socket)
+                    app.Helpers.JsonSave(db) # save db
                     break
                 else:
                     body = "You don't have permission to delete this"
                     break
             body = "Couldn't find room"
 
-        response = app.response.Response("GETNEW", body)
-        json_string = json.dumps(response.response)
-        connection_socket.send(json_string.encode())
+        app.response.Response("ERROR", body).send(connection_socket)
 
     # EXIT controller
     elif request_obj.request["method"] == "EXIT":

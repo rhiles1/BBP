@@ -56,9 +56,31 @@
                 ],
                 "timestamp": "2021-11-23 17:12:28.135123",
                 "seq_num": 6
+            },
+            {
+                "where": "default",
+                "subject": "idk",
+                "message": "idk",
+                "owner": [
+                    "127.0.0.1",
+                    52334
+                ],
+                "timestamp": "2021-11-23 23:05:29.025247",
+                "seq_num": 7
+            },
+            {
+                "where": "default",
+                "subject": "ok",
+                "message": "ok",
+                "owner": [
+                    "127.0.0.1",
+                    52344
+                ],
+                "timestamp": "2021-11-23 23:05:54.111592",
+                "seq_num": 8
             }
         ],
-        "size": 6
+        "size": 8
     },
     "rob": {
         "owner": [
@@ -175,9 +197,20 @@
                 ],
                 "timestamp": "2021-11-23 14:41:42.311016",
                 "seq_num": 11
+            },
+            {
+                "where": "rob",
+                "subject": "wewerf",
+                "message": "sdfsdf",
+                "owner": [
+                    "127.0.0.1",
+                    64255
+                ],
+                "timestamp": "2021-11-23 23:12:13.180675",
+                "seq_num": 14
             }
         ],
-        "size": 13
+        "size": 15
     },
     "rob2": {
         "owner": [
@@ -204,7 +237,52 @@
             "127.0.0.1",
             52458
         ],
-        "room": [],
-        "size": 0
+        "room": [
+            {
+                "where": "rob3",
+                "subject": "tttttttttttttttttt",
+                "message": "ttttttttttttttttttttt",
+                "owner": [
+                    "127.0.0.1",
+                    51309
+                ],
+                "timestamp": "2021-11-23 23:39:49.089976",
+                "seq_num": 2
+            },
+            {
+                "where": "rob3",
+                "subject": "sdfsdfsdfsdf",
+                "message": "sdfsdfsdfsdf",
+                "owner": [
+                    "127.0.0.1",
+                    51309
+                ],
+                "timestamp": "2021-11-23 23:39:59.789050",
+                "seq_num": 3
+            },
+            {
+                "where": "rob3",
+                "subject": "sdsad",
+                "message": "vcxcv",
+                "owner": [
+                    "127.0.0.1",
+                    60896
+                ],
+                "timestamp": "2021-11-23 23:44:51.872198",
+                "seq_num": 9
+            },
+            {
+                "where": "rob3",
+                "subject": "sd",
+                "message": "dd",
+                "owner": [
+                    "127.0.0.1",
+                    56506
+                ],
+                "timestamp": "2021-11-23 23:45:13.368942",
+                "seq_num": 10
+            }
+        ],
+        "size": 10
     }
 }
