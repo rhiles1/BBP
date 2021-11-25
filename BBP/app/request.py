@@ -25,3 +25,7 @@ class Request:
         json_string = json.dumps(self.request)
         socket.send(json_string.encode())
 
+    def receive(self, socket):
+        string = socket.recv(1024).decode()
+
+        self.request = json.loads(string)

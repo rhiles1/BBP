@@ -1,11 +1,7 @@
-import time
-from json import JSONDecodeError
 from socket import *
-from socket import *
-import json
+import threading
 import app.request
 import app.response
-import app.Helpers
 from datetime import datetime
 
 # configurations
@@ -19,33 +15,22 @@ server_socket.listen(1)
 # init DB obj
 db = {}
 
-try:
-    # read in data
-    f = open('data.json')
-    db = json.load(f)
-    #print("file read in successfully")
-except JSONDecodeError:
-    print("error reading in file")
-
-    # init DB obj
-    default_messages = {"owner": [], "room": [], "size": 0}
-    db['default'] = default_messages
-
+# init DB obj
+default_messages = {"owner": [], "room": [], "size": 0}
+db['default'] = default_messages
 
 # status message
 print('The server is ready to receive')
 
 # waiting to accept
 connection_socket, addr = server_socket.accept()
+threading.Thread().start()
 
 status = True
 while status:
-    # server listening
-    requestStr = connection_socket.recv(1024).decode()
-
-    # init message & deserialize request
+    # server listening, init message, & deserialize request
     request_obj = app.request.Request()
-    request_obj.request = json.loads(requestStr)
+    request_obj.receive(connection_socket)
 
     # POST controller
     if request_obj.request["method"] == "POST":
@@ -63,9 +48,6 @@ while status:
 
                 # sending receipt
                 app.response.Response("OK", "Message posted").send(connection_socket)
-
-                # saving DB
-                app.Helpers.JsonSave(db)
                 break
 
         # room not found
@@ -147,8 +129,6 @@ while status:
 
             # response
             app.response.Response("OK", "Room created").send(connection_socket)
-            # saves db
-            app.Helpers.JsonSave(db)
 
     # DELETE controller
     elif request_obj.request["method"] == "DELETE":
@@ -166,14 +146,12 @@ while status:
                             break
                 if not body:
                     body = "COULDN'T FIND MESSAGE"
-                break # indent this??
+                break
 
         if not body:
             app.response.Response("ERROR", "Couldn't find room").send(connection_socket)
         else:
             app.response.Response("OK", body).send(connection_socket)
-        # save DB
-        app.Helpers.JsonSave(db)
 
     # DELETEROOM controller
     elif request_obj.request["method"] == "DELROOM":
@@ -183,7 +161,6 @@ while status:
                 if db[room]["owner"] == addr:
                     del db[room]
                     app.response.Response("OK", "Deleted room").send(connection_socket)
-                    app.Helpers.JsonSave(db) # save db
                     break
                 else:
                     body = "You don't have permission to delete this"
@@ -194,80 +171,6 @@ while status:
 
     # EXIT controller
     elif request_obj.request["method"] == "EXIT":
-        # save json -- actually I should continuously save json
         status = False
 
-
 connection_socket.close()
-
-# multi-client
-# more graceful errors -> error attribute to response *****
-
-
-
-# delete bulleton
-
-# check owner on delete X
-# add error when message isn't found
-# add multi-client functionality
-
-
-# get by subject X
-# get by "new" -> timestamp?? -> client saves last timestamp in a global var,
-# the is sent over in request
-# get just subject lines -> GETSUB X
-
-# add errors when messages aren't found **
-# add deletes (going to need to add owner to message) (need to check owner)
-
-
-# implement json save functionality
-
-
-
-
-
-"""
-        welcomeResponse = app.response.Response("OPEN", welcomeInputs)
-        jsonString = json.dumps(welcomeResponse.response)
-        connectionSocket.send(jsonString.encode())
-
-    elif requestObject.request["method"] == "RESPONSE":
-        if requestObject.request["body"][0] == "POST":
-            string = "Input subject"
-            string2 = "Input body"
-            welcomeInputs = [string, string2]
-
-            response = app.response.Response("RESPONSE", welcomeInputs)
-            jsonString = json.dumps(response.response)
-            connectionSocket.send(jsonString.encode())
-        else:
-            for x in requestObject.request["body"]:
-                print(x)
-            requestObject.request["method"] = "OPEN"
-"""
-
-
-
-    # todo: https://www.geeksforgeeks.org/python-import-module-outside-directory/ third method to create package
-    # todo: create classes in packages (message, bulleton, user??)
-    # todo: paramaterize startup
-
-"""
-response = connectionSocket.recv(1024).decode()
-
-# init message
-message_object = app.request.Request()
-
-# convert response to py object
-message_object.decode(response)
-if response.type == "post":
-    input1 = "Input subject"
-    input2 = "Input body"
-    inputs = [message1, message2]
-    request = Message("", "", "", inputs)
-    connectionSocket.send(request.encode())
-
-print(message_object.subject)
-print(message_object.body)
-"""

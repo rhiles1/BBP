@@ -1,9 +1,7 @@
 from socket import *
 import app.request
 import app.response
-import json
 from datetime import datetime
-
 
 # configurations
 server_name = 'localhost'
@@ -16,16 +14,13 @@ client_socket.connect((server_name, server_port))
 # global vars
 last_checked = datetime.min
 
+u_input = input("The public bulletin board is called 'default'")
 status = True
 while status:
     # asks user what they want to do
     u_input = input("What would you like to do?: ")
 
-    if u_input == "help":
-        print("type 'post' to send a message")
-        print("type 'delete' to delete a message")
-
-    elif u_input == "post":
+    if u_input == "post":
         # gather info
         u_where = input("Where do you want to post?: ")
         u_sub = input("What's the subject?: ")
@@ -86,7 +81,7 @@ while status:
             response_obj.print_string_body()
         else:
             response_obj.print_sub()
-    ## **** LEFT OFF HERE ****
+
     elif u_input == "getbysub":
         # gather info
         u_where = input("Where do you want to get?: ")
@@ -96,7 +91,7 @@ while status:
         body = {'where': u_where, 'subject': u_sub}
 
         # new request
-        request = app.request.Request("GETSUB", body)
+        request = app.request.Request("GETBYSUB", body)
         request.send(client_socket)
 
         # wait for response
@@ -108,7 +103,6 @@ while status:
             response_obj.print_string_body()
         else:
             response_obj.print_sub_mess()
-
 
     elif u_input == "getnew":
         # gather info
@@ -125,7 +119,7 @@ while status:
         response_obj = app.response.Response()
         response_obj.receive(client_socket)
 
-        last_checked = datetime.now() # todo: need to make this multi-tenant
+        last_checked = datetime.now()
 
         # print
         if response_obj.response["method"] == "ERROR":
@@ -196,33 +190,19 @@ while status:
 
         status = False
 
+    elif u_input == "help":
+        print("Options are: ")
+        print("post: to add a message to a room")
+        print("get: to get all messages from a room")
+        print("getsub: to get only the subjects from a room")
+        print("getbysub: to get a message from a room by a subject")
+        print("getnew: to get only new messages from a room")
+        print("create: to create a new room")
+        print("delmess: to delete a message")
+        print("delroom: to delete a room")
+        print("exit: to exit")
+
+    else:
+        print("That's not a valid input... type 'help' for options")
 
 client_socket.close()
-
-
-
-
-
-
-
-
-
-"""
-    responseString = clientSocket.recv(1024).decode()
-
-    # init meessage
-    responseObject = app.response.Response()
-    responseObject.response = json.loads(responseString)
-
-    array = []
-    for question in responseObject.response["questions"]:
-        array.append(input(question + ": "))
-
-    newRequest = app.request.Request("RESPONSE")
-    newRequest.request["body"] = array
-
-    jsonString = json.dumps(newRequest.request)
-    clientSocket.send(jsonString.encode())
-"""
-
-

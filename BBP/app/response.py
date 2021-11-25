@@ -39,7 +39,7 @@ class Response:
         json_string = json.dumps(self.response)
         socket.send(json_string.encode())
 
-    def receive(self, client_socket):
-        response_string = client_socket.recv(1024).decode()
+    def receive(self, socket):
+        string = socket.recv(1024).decode()
 
-        self.response = json.loads(response_string)
+        self.response = json.loads(string)
