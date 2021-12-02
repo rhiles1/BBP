@@ -1,5 +1,4 @@
 import datetime
-import json
 
 class Controller:
     def route(self, request, response, db):
@@ -61,5 +60,5 @@ class Controller:
             response.response = {"ok": "message deleted"}
             return
 
-        response.response = {"error": "internal server error"}
+        response.response = {"error": "server pinged"}
         return

@@ -78,7 +78,15 @@ while status:
 
     elif u_input == "help":
         print("Options are: ")
-        print("Options are: ")
+        print("get: to get all messages from a room")
+        print("get only subs: to get only the subjects from a room")
+        print("get by sub: to get a message from a room by a subject")
+        print("get new: to get only new messages from a room")
+        print("create: to create a new room")
+        print("post: to add a message to a room")
+        print("remove: to delete a message")
+        print("delete: to delete a room")
+        print("exit: to exit")
 
 
     else:
@@ -105,9 +113,11 @@ while status:
             if getNew.get(u_room, "") == "":
                 getNew[u_room] = datetime.min
 
-            for message in response.values():
-                print("subject: " + message["subject"])
-                print("message: " + message["message"])
+            for message in response.items():
+                print("number: " + message[0])
+                print("subject: " + message[1]["subject"])
+                print("message: " + message[1]["message"])
+                print("")
             getNew[u_room] = datetime.now()
 
     elif u_input == "get only subs":
@@ -119,6 +129,7 @@ while status:
             response.pop("totalMessage", "")
             for message in response.values():
                 print("subject: " + message["subject"])
+                print("")
 
     elif u_input == "get by sub":
         response = json.loads(response)
@@ -127,10 +138,12 @@ while status:
         except KeyError:
             response.pop("password", "")
             response.pop("totalMessage", "")
-            for message in response.values():
-                if message["subject"] == u_sub:
-                    print("subject: " + message["subject"])
-                    print("message: " + message["message"])
+            for message in response.items():
+                if message[1]["subject"] == u_sub:
+                    print("number: " + message[0])
+                    print("subject: " + message[1]["subject"])
+                    print("message: " + message[1]["message"])
+                    print("")
 
     elif u_input == "get new":
         response = json.loads(response)
@@ -143,10 +156,12 @@ while status:
             if getNew.get(u_room, "") == "":
                 getNew[u_room] = datetime.min
 
-            for message in response.values():
-                if datetime.strptime(message["time"], '%Y-%m-%d %H:%M:%S.%f') > getNew[u_room]:
-                    print("subject: " + message["subject"])
-                    print("message: " + message["message"])
+            for message in response.items():
+                if datetime.strptime(message[1]["time"], '%Y-%m-%d %H:%M:%S.%f') > getNew[u_room]:
+                    print("number: " + message[0])
+                    print("subject: " + message[1]["subject"])
+                    print("message: " + message[1]["message"])
+                    print("")
 
             getNew[u_room] = datetime.now()
 
@@ -157,5 +172,5 @@ while status:
         except KeyError:
             print(response["error"])
 
-    print('From Server: ', response)
+    # print('From Server: ', response) # used for debugging
     clientSocket.close()
