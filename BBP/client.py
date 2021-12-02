@@ -1,205 +1,176 @@
 from socket import *
+import json
 import app.request
-import app.response
 from datetime import datetime
 
-# configurations
-server_name = 'localhost'
-server_port = 13037
 
-# socket init
-client_socket = socket(AF_INET, SOCK_STREAM)
-
-# global vars
-last_checked = datetime.min
-
-print("The public bulletin board is called 'default'")
 status = True
+getNew = {}
+print("The public bulletin board is called 'default'")
+
 while status:
-    client_socket.connect((server_name, server_port))
+    u_input = input('What do you want to do?: ')
 
-    # asks user what they want to do
-    u_input = input("What would you like to do?: ")
+    request = app.request.Request()
+    u_room = ""
+    u_sub = ""
+    if u_input == 'get':
+        u_room = input('Get from what room?: ')
+        request.body["method"] = "get"
+        request.body["room"] = u_room
 
-    if u_input == "post":
-        # gather info
-        u_where = input("Where do you want to post?: ")
-        u_sub = input("What's the subject?: ")
-        u_message = input("What's the message?: ")
+    elif u_input == 'get only subs':
+        u_room = input('Get from what room?: ')
+        request.body["method"] = "get"
+        request.body["room"] = u_room
 
-        # create body
-        body = {'where': u_where, 'subject': u_sub, 'message': u_message}
+    elif u_input == 'get by sub':
+        u_room = input('Get from what room?: ')
+        u_sub = input('Get what subject?: ')
+        request.body["method"] = "get"
+        request.body["room"] = u_room
 
-        # new request
-        request = app.request.Request("POST", body)
-        request.send(client_socket)
+    elif u_input == 'get new':
+        u_room = input('Get from what room?: ')
+        request.body["method"] = "get"
+        request.body["room"] = u_room
 
-        # wait for response
-        response_obj = app.response.Response()
-        response_obj.receive(client_socket)
+    elif u_input == 'create':
+        u_room = input('What is the name of the new room?: ')
+        u_password = input('What is the password of the new room?: ')
 
-        # print
-        response_obj.print_string_body()
+        request.body["method"] = "create"
+        request.body["room"] = u_room
+        request.body["password"] = u_password
 
-    elif u_input == "get":
-        # gather info
-        u_where = input("Where do you want to get?: ")
+    elif u_input == 'post':
+        u_room = input('What is the name of the room?: ')
+        u_sub = input('What is the subject of the message?: ')
+        u_message = input('What is the body of the message?: ')
+        u_password = input('What is the password of the message?: ')
 
-        # create body
-        body = {'where': u_where}
+        request.body["method"] = "post"
+        request.body["room"] = u_room
+        request.body["subject"] = u_sub
+        request.body["message"] = u_message
+        request.body["password"] = u_password
 
-        # new request
-        request = app.request.Request("GET", body)
-        request.send(client_socket)
+    elif u_input == 'remove':
+        u_room = input('What is the name of the room?: ')
+        u_number = input('What is the number of the message?: ')
+        u_password = input('What is the password of the message?: ')
 
-        # wait for response
-        response_obj = app.response.Response()
-        response_obj.receive(client_socket)
+        request.body["method"] = "remove"
+        request.body["room"] = u_room
+        request.body["number"] = u_number
+        request.body["password"] = u_password
 
-        # print
-        if response_obj.response["method"] == "ERROR":
-            response_obj.print_string_body()
-        else:
-            response_obj.print_sub_mess()
+    elif u_input == 'delete':
+        u_room = input('What is the name of the room?: ')
+        u_password = input('What is the password of the message?: ')
 
-    elif u_input == "getsub":
-        # gather info
-        u_where = input("Where do you want to get?: ")
+        request.body["method"] = "delete"
+        request.body["room"] = u_room
+        request.body["password"] = u_password
 
-        # create body
-        body = {'where': u_where}
-
-        # new request
-        request = app.request.Request("GETSUB", body)
-        request.send(client_socket)
-
-        # wait for response
-        response_obj = app.response.Response()
-        response_obj.receive(client_socket)
-
-        # print
-        if response_obj.response["method"] == "ERROR":
-            response_obj.print_string_body()
-        else:
-            response_obj.print_sub()
-
-    elif u_input == "getbysub":
-        # gather info
-        u_where = input("Where do you want to get?: ")
-        u_sub = input("What's the subject?: ")
-
-        # create body
-        body = {'where': u_where, 'subject': u_sub}
-
-        # new request
-        request = app.request.Request("GETBYSUB", body)
-        request.send(client_socket)
-
-        # wait for response
-        response_obj = app.response.Response()
-        response_obj.receive(client_socket)
-
-        # print
-        if response_obj.response["method"] == "ERROR":
-            response_obj.print_string_body()
-        else:
-            response_obj.print_sub_mess()
-
-    elif u_input == "getnew":
-        # gather info
-        u_where = input("Where do you want to get?: ")
-
-        # create body
-        body = {'where': u_where, 'timestamp': str(last_checked)}
-
-        # new request
-        request = app.request.Request("GETNEW", body)
-        request.send(client_socket)
-
-        # wait for response
-        response_obj = app.response.Response()
-        response_obj.receive(client_socket)
-
-        last_checked = datetime.now()
-
-        # print
-        if response_obj.response["method"] == "ERROR":
-            response_obj.print_string_body()
-        else:
-            response_obj.print_sub_mess()
-
-    elif u_input == "create":
-        # user sends name, either gets accepted or rejected
-        # gather info
-        u_where = input("Where do you want to call the room?: ")
-
-        # create body
-        body = {'name': u_where}
-
-        # new request
-        request = app.request.Request("CREATE", body)
-        request.send(client_socket)
-
-        # wait for response
-        response_obj = app.response.Response()
-        response_obj.receive(client_socket)
-
-        # print
-        response_obj.print_string_body()
-
-    elif u_input == "delmess":
-        # gather info
-        u_where = input("Which room is the message in?: ")
-        u_seq_num = input("Which message do you want to delete? (sequence number): ")
-
-        # create body
-        body = {'where': u_where, 'seq_num': u_seq_num}
-
-        # new request
-        request = app.request.Request("DELETE", body)
-        request.send(client_socket)
-
-        # wait for response
-        response_obj = app.response.Response()
-        response_obj.receive(client_socket)
-
-        # print
-        response_obj.print_string_body()
-
-    elif u_input == "delroom":
-        # gather info
-        u_where = input("Which room are you deleting?: ")
-
-        # create body
-        body = {'where': u_where}
-
-        # new request
-        request = app.request.Request("DELROOM", body)
-        request.send(client_socket)
-
-        # wait for response
-        response_obj = app.response.Response()
-        response_obj.receive(client_socket)
-
-        # print
-        response_obj.print_string_body()
-
-    elif u_input == "exit":
+    elif u_input == 'quit':
         status = False
 
     elif u_input == "help":
         print("Options are: ")
-        print("post: to add a message to a room")
         print("get: to get all messages from a room")
-        print("getsub: to get only the subjects from a room")
-        print("getbysub: to get a message from a room by a subject")
-        print("getnew: to get only new messages from a room")
+        print("get only subs: to get only the subjects from a room")
+        print("get by sub: to get a message from a room by a subject")
+        print("get new: to get only new messages from a room")
         print("create: to create a new room")
-        print("delmess: to delete a message")
-        print("delroom: to delete a room")
+        print("post: to add a message to a room")
+        print("remove: to delete a message")
+        print("delete: to delete a room")
         print("exit: to exit")
 
-    else:
-        print("That's not a valid input... type 'help' for options")
 
-    client_socket.close()
+    else:
+        print("Input not understood... type help for help")
+
+
+    serverName = 'localhost'
+    serverPort = 13037
+    clientSocket = socket(AF_INET, SOCK_STREAM)
+    clientSocket.connect((serverName, serverPort))
+    clientSocket.send(json.dumps(request.body).encode())
+
+    response = clientSocket.recv(1024)
+    response = response.decode()
+
+    if u_input == "get":
+        response = json.loads(response)
+        try:
+            print(response["error"])
+        except KeyError:
+            response.pop("password", "")
+            response.pop("totalMessage", "")
+
+            if getNew.get(u_room, "") == "":
+                getNew[u_room] = datetime.min
+
+            for message in response.items():
+                print("number: " + message[0])
+                print("subject: " + message[1]["subject"])
+                print("message: " + message[1]["message"])
+                print("")
+            getNew[u_room] = datetime.now()
+
+    elif u_input == "get only subs":
+        response = json.loads(response)
+        try:
+            print(response["error"])
+        except KeyError:
+            response.pop("password", "")
+            response.pop("totalMessage", "")
+            for message in response.values():
+                print("subject: " + message["subject"])
+                print("")
+
+    elif u_input == "get by sub":
+        response = json.loads(response)
+        try:
+            print(response["error"])
+        except KeyError:
+            response.pop("password", "")
+            response.pop("totalMessage", "")
+            for message in response.items():
+                if message[1]["subject"] == u_sub:
+                    print("number: " + message[0])
+                    print("subject: " + message[1]["subject"])
+                    print("message: " + message[1]["message"])
+                    print("")
+
+    elif u_input == "get new":
+        response = json.loads(response)
+        try:
+            print(response["error"])
+        except KeyError:
+            response.pop("password", "")
+            response.pop("totalMessage", "")
+
+            if getNew.get(u_room, "") == "":
+                getNew[u_room] = datetime.min
+
+            for message in response.items():
+                if datetime.strptime(message[1]["time"], '%Y-%m-%d %H:%M:%S.%f') > getNew[u_room]:
+                    print("number: " + message[0])
+                    print("subject: " + message[1]["subject"])
+                    print("message: " + message[1]["message"])
+                    print("")
+
+            getNew[u_room] = datetime.now()
+
+    else:
+        response = json.loads(response)
+        try:
+            print(response["ok"])
+        except KeyError:
+            print(response["error"])
+
+    # print('From Server: ', response) # used for debugging
+    clientSocket.close()
