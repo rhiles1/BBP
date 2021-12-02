@@ -5,20 +5,15 @@ from collections import namedtuple
 import jsonpickle
 from json import JSONEncoder
 
-
-class Body:
-    def __init__(self, subject=None, message=None):
-        self.body = {
-            "subject": subject,
-            "message": message
-        }
-
-    
 class Request:
-    def __init__(self, method=None, body=None):
-        self.request = {
+    def __init__(self, method=None, subject=None, message=None, room=None, password=None, number=None):
+        self.body = {
             "method": method,
-            "body": body
+            "room": room,
+            "subject": subject,
+            "message": message,
+            "password": password,
+            "number": number
         }
 
     def send(self, socket):

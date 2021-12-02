@@ -9,14 +9,15 @@ server_port = 13037
 
 # socket init
 client_socket = socket(AF_INET, SOCK_STREAM)
-client_socket.connect((server_name, server_port))
 
 # global vars
 last_checked = datetime.min
 
-u_input = input("The public bulletin board is called 'default'")
+print("The public bulletin board is called 'default'")
 status = True
 while status:
+    client_socket.connect((server_name, server_port))
+
     # asks user what they want to do
     u_input = input("What would you like to do?: ")
 
@@ -184,10 +185,6 @@ while status:
         response_obj.print_string_body()
 
     elif u_input == "exit":
-        # new request
-        request = app.request.Request("EXIT")
-        request.send(client_socket)
-
         status = False
 
     elif u_input == "help":
@@ -205,4 +202,4 @@ while status:
     else:
         print("That's not a valid input... type 'help' for options")
 
-client_socket.close()
+    client_socket.close()

@@ -8,8 +8,14 @@ from datetime import datetime
 server_port = 13037
 server_socket = socket(AF_INET, SOCK_STREAM)
 
-# socket init
-server_socket.bind(('', server_port))
+# bind
+try:
+    server_socket.bind(('', server_port))
+except error as e:
+    print(str(e))
+
+# status message
+print('The server is ready to receive')
 server_socket.listen(1)
 
 # init DB obj
@@ -19,15 +25,12 @@ db = {}
 default_messages = {"owner": [], "room": [], "size": 0}
 db['default'] = default_messages
 
-# status message
-print('The server is ready to receive')
 
-# waiting to accept
-connection_socket, addr = server_socket.accept()
-threading.Thread().start()
+while(True):
+    # waiting to accept
+    connection_socket, addr = server_socket.accept()
+    threading.Thread().start()
 
-status = True
-while status:
     # server listening, init message, & deserialize request
     request_obj = app.request.Request()
     request_obj.receive(connection_socket)
@@ -172,5 +175,3 @@ while status:
     # EXIT controller
     elif request_obj.request["method"] == "EXIT":
         status = False
-
-connection_socket.close()
