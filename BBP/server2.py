@@ -8,7 +8,7 @@ import app.controller
 default = {"totalMessage": 0}
 db = {"default": default}
 
-PORT = 12000
+PORT = 13037
 socket = socket(AF_INET, SOCK_STREAM)
 socket.bind(('', PORT))
 socket.listen(1)

@@ -76,12 +76,17 @@ while status:
     elif u_input == 'quit':
         status = False
 
+    elif u_input == "help":
+        print("Options are: ")
+        print("Options are: ")
+
+
     else:
         print("Input not understood... type help for help")
 
 
     serverName = 'localhost'
-    serverPort = 12000
+    serverPort = 13037
     clientSocket = socket(AF_INET, SOCK_STREAM)
     clientSocket.connect((serverName, serverPort))
     clientSocket.send(json.dumps(request.body).encode())
