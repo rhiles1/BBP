@@ -29,6 +29,7 @@ while True:
         controller = app.controller.Controller()
         controller.route(request, response, db)
 
+        # response
         connection.send(json.dumps(response.response).encode())
         connection.close()
 

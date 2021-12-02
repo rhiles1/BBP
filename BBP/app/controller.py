@@ -1,5 +1,5 @@
 import datetime
-
+import json
 
 class Controller:
     def route(self, request, response, db):
@@ -13,8 +13,11 @@ class Controller:
             return
 
         elif request.request.get("method") == "post":
+            if request.request["room"] not in db.keys():
+                response.response = {"error": "room doesn't exist"}
+                return
             new_message = {"subject": request.request.get("subject"), "message": request.request.get("message"),
-                           "password": request.request.get("password"), "time": datetime.datetime.now()}
+                           "password": request.request.get("password"), "time": str(datetime.datetime.now())}
 
             db[request.request["room"]][db[request.request["room"]]["totalMessage"]] = new_message
             db[request.request["room"]]["totalMessage"] += 1
@@ -25,7 +28,7 @@ class Controller:
             if request.request["room"] not in db.keys():
                 response.response = {"error": "room doesn't exist"}
                 return
-            response.response = str(db.get(request.request["room"]))
+            response.response = db.get(request.request["room"])
             return
 
         elif request.request.get("method") == "delete":
