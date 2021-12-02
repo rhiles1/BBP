@@ -14,7 +14,7 @@ def JsonSave(data):
         print(e)
 
 
-def threaded_client(args):
+def ThreadedClient():
     rawData = connection.recv(1024).decode()
 
     # init request
@@ -67,4 +67,4 @@ while True:
     connection, address = socket.accept()
 
     # start new thread
-    start_new_thread(threaded_client, (connection, ))
+    start_new_thread(ThreadedClient, (connection,))
