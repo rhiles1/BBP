@@ -73,7 +73,7 @@ while status:
         request.body["room"] = u_room
         request.body["password"] = u_password
 
-    elif u_input == 'quit':
+    elif u_input == 'exit':
         status = False
 
     elif u_input == "help":
